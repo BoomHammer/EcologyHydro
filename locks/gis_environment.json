@@ -1,0 +1,32 @@
+﻿{
+    "recorded_date":  "2026-11-29",
+    "qgis":  {
+                 "path":  "D:\\Program Files\\QGIS 4.2.3",
+                 "evidence":  "Windows uninstall registry",
+                 "version":  "4.2.3"
+             },
+    "qswatplus":  {
+                      "gui_workflow_tested":  false,
+                      "version":  "4.0.4",
+                      "evidence":  "metadata.txt",
+                      "minimum_qgis":  "3.16",
+                      "path":  "D:\\Program Files\\QGIS 4.2.3\\apps\\qgis\\python\\plugins\\QSWATPlus",
+                      "maximum_qgis":  "4.99"
+                  },
+    "editor":  {
+                   "path":  "D:\\SWAT\\SWATPlus\\SWATPlusEditor",
+                   "evidence":  "Windows uninstall registry",
+                   "version":  "4.1.0"
+               },
+    "taudem":  {
+                   "path":  "C:\\SWAT\\SWATPlus\\TauDEM539Bin",
+                   "pitremove_sha256":  "D0A81FCDD338CE7370EBF03ABD523751CDE7A4E65AF4304D9332DE785454A17A",
+                   "functional_tested":  false,
+                   "declared_version":  "5.3.9 (directory name; executable has no version resource)"
+               },
+    "mpi":  {
+                "path":  "D:\\Program Files\\Microsoft MPI",
+                "evidence":  "Windows uninstall registry",
+                "version":  "10.1.12498.52"
+            }
+}

@@ -1,0 +1,21 @@
+{
+  "recorded_date": "2026-11-29",
+  "python": "3.12.15 | packaged by conda-forge | (main, Oct  6 2026, 23:39:35) [MSC v.1944 64 bit (AMD64)]",
+  "python_executable": "F:\\EcologyHydro\\.venv\\python.exe",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "swat_version": "62.0.1",
+  "original_executable": "D:\\SWAT\\SWATPlus\\SWATPlusEditor\\resources\\app.asar.unpacked\\static\\swat_exe\\swatplus-62.0.1-ifo-win_amd64-Rel.exe",
+  "pinned_executable": "F:\\EcologyHydro\\.tools\\swatplus\\62.0.1\\swatplus-62.0.1-ifo-win_amd64-Rel.exe",
+  "sha256": "efe4588774f824ef4a6d48cea141b320bb357e9ab2e41191b39f06b9cf5b32cf",
+  "packages": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "netCDF4": "1.7.4",
+    "GDAL": "3.10.3",
+    "PyYAML": "6.0.3",
+    "psutil": "7.2.2",
+    "ruff": "0.16.10",
+    "pytest": "9.1.1"
+  },
+  "gui_note": "Registry versions and GIS presence recorded separately; GUI workflow is not validated by the command-line reference run."
+}

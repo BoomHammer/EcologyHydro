@@ -1,0 +1,98 @@
+﻿aiohappyeyeballs @ file:///home/conda/feedstock_root/build_artifacts/aiohappyeyeballs_1782986737989/work
+aiohttp @ file:///D:/bld/bld/rattler-build_aiohttp_1791297528/work
+aiosignal @ file:///home/conda/feedstock_root/build_artifacts/aiosignal_1751626463503/work
+altair @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_altair_1790487281/work
+annotated-types @ file:///home/conda/feedstock_root/build_artifacts/annotated-types_1784935130617/work
+attrs @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_attrs_1773935801/work
+babel @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_babel_1772555330/work
+backports.zstd @ file:///D:/bld/bld/rattler-build_backports.zstd_1788491285/work
+blinker @ file:///home/conda/feedstock_root/build_artifacts/blinker_1731096409132/work
+Brotli @ file:///D:/bld/brotli-split_1788480196539/work
+certifi @ file:///home/conda/feedstock_root/build_artifacts/certifi_1784717589373/work/certifi
+cftime @ file:///D:/bld/cftime_1789120017689/work
+chardet @ file:///D:/bld/bld/rattler-build_chardet_1786937073/work
+charset-normalizer @ file:///D:/bld/bld/rattler-build_charset-normalizer_1790766070/work
+click @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_click_1788802215/work
+click-plugins @ file:///home/conda/feedstock_root/build_artifacts/click-plugins_1750848229740/work
+cligj @ file:///home/conda/feedstock_root/build_artifacts/cligj_1733749956636/work
+colorama @ file:///home/conda/feedstock_root/build_artifacts/colorama_1733218098505/work
+contourpy @ file:///D:/bld/bld/rattler-build_contourpy_1789746819/work
+cycler @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_cycler_1764466758/work
+Cython @ file:///D:/bld/cython_1787435414494/work
+distinctipy @ file:///home/conda/feedstock_root/build_artifacts/distinctipy_1734958141108/work
+docutils @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_docutils_1779967837/work
+# Editable Git install with no remote (ecologyhydro==0.1.0)
+-e f:\ecologyhydro
+exceptiongroup @ file:///home/conda/feedstock_root/build_artifacts/exceptiongroup_1763918002538/work
+fiona==1.10.1
+Flask @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_flask_1771489274/work
+flask-cors @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_flask-cors_1780966463/work
+flexcache @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_flexcache_1788605834/work
+flexparser @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_flexparser_1788605800/work
+fonttools @ file:///D:/bld/fonttools_1790702754914/work
+frozenlist @ file:///D:/bld/frozenlist_1779999741600/work
+fsspec @ file:///home/conda/feedstock_root/build_artifacts/fsspec_1790256769698/work
+GDAL==3.10.3
+geometamaker @ file:///home/conda/feedstock_root/build_artifacts/geometamaker_1788868113320/work
+geopandas @ file:///home/conda/feedstock_root/build_artifacts/geopandas_1790620246441/work
+h2 @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_h2_1785796355/work
+hpack @ file:///home/conda/feedstock_root/build_artifacts/hpack_1782283902770/work
+hyperframe @ file:///home/conda/feedstock_root/build_artifacts/hyperframe_1737618333194/work
+idna @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_idna_1790020377/work
+importlib_metadata @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_importlib-metadata_1787943971/work
+iniconfig @ file:///home/conda/feedstock_root/build_artifacts/iniconfig_1760831328738/work
+itsdangerous @ file:///home/conda/feedstock_root/build_artifacts/itsdangerous_1733308265247/work
+Jinja2 @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_jinja2_1764517220/work
+jsonschema @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_jsonschema_1787579299/work
+jsonschema-specifications @ file:///tmp/tmptzik3dqa/src
+kiwisolver @ file:///D:/bld/bld/rattler-build_kiwisolver_1790081990/work
+MarkupSafe @ file:///D:/bld/markupsafe_1791014707628/work
+matplotlib==3.11.2
+multidict @ file:///D:/bld/multidict_1771610626377/work
+munkres==1.1.4
+narwhals @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_narwhals_1791209700/work
+natcap.invest==3.20.2
+netCDF4 @ file:///D:/bld/bld/rattler-build_netcdf4_1789744440/work
+numpy @ file:///D:/bld/bld/rattler-build_numpy_1788731996/work/dist/numpy-2.5.3-cp312-cp312-win_amd64.whl#sha256=263dfb06243b5db0c5ff5a0ab551c9a12be9b6e1aa4fb6f7c7da6ccc9544d900
+packaging @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_packaging_1785888127/work
+pandas @ file:///D:/bld/bld/rattler-build_pandas_1789803385/work
+pillow @ file:///D:/bld/bld/rattler-build_pillow_1789122658/work
+Pint @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pint_1789769966/work
+platformdirs @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_platformdirs_1791121724/work
+pluggy @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pluggy_1764896838/work
+propcache @ file:///D:/bld/propcache_1790966625761/work
+psutil @ file:///D:/bld/bld/rattler-build_psutil_1789682050/work
+pydantic @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pydantic_1787941273/work
+pydantic_core @ file:///D:/bld/bld/rattler-build_pydantic-core_1789996104/work
+pygeoprocessing @ file:///D:/bld/pygeoprocessing_1791246767246/work
+Pygments @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pygments_1786995678/work
+pymupdf==1.28.2
+pyparsing @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pyparsing_1790063282/work
+Pyro5 @ file:///home/conda/feedstock_root/build_artifacts/pyro5_1781963728239/work
+PySocks @ file:///D:/bld/pysocks_1733217287171/work
+pytest @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pytest_1782127176/work
+python-dateutil @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_python-dateutil_1751104122/work
+PyYAML @ file:///D:/bld/pyyaml_1770223253135/work
+referencing @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_referencing_1760379115/work
+requests @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_requests_1778851103/work
+retrying @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_retrying_1754219562/work
+rpds-py @ file:///D:/bld/bld/rattler-build_rpds-py_1791202445/work
+rtree @ file:///home/conda/feedstock_root/build_artifacts/rtree_1755128329929/work
+ruff @ file:///D:/bld/bld/rattler-build_ruff_1790964544/work
+scipy @ file:///D:/bld/scipy-split_1790021761696/work/dist/scipy-1.18.1-cp312-cp312-win_amd64.whl#sha256=ad73eb5387614eeac574eb5d0d8122b41641d0a3c4307f576dc1ec5727cbc9ad
+serpent @ file:///home/conda/feedstock_root/build_artifacts/serpent_1780174102370/work
+setuptools==84.0.0
+shapely @ file:///D:/bld/bld/rattler-build_shapely_1791368013/work
+six @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_six_1753199211/work
+taskgraph @ file:///home/conda/feedstock_root/build_artifacts/taskgraph_1747917492475/work
+tomli @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_tomli_1774492402/work
+typing-inspection @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_typing-inspection_1786818918/work
+typing_extensions @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_typing_extensions_1783002732/work
+tzdata @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_python-tzdata_1791025923/work
+unicodedata2 @ file:///D:/bld/unicodedata2_1789928033425/work
+urllib3 @ file:///home/conda/feedstock_root/build_artifacts/urllib3_1789566614899/work
+Werkzeug @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_werkzeug_1790550578/work
+wheel==0.48.0
+win_inet_pton @ file:///D:/bld/win_inet_pton_1733130564612/work
+yarl @ file:///D:/bld/yarl_1791286012571/work
+zipp @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_zipp_1791091060/work

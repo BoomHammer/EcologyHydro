@@ -10,6 +10,7 @@
 ├── config.yaml  
 ├── .gitignore  
 ├── data/  
+│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── Preprocessed/  # 预处理后的数据  
 │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── Climate/  # 气象数据  
 │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── DEM/  # DEM数据、河流湖泊数据  
 │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── LCLU/  # 地表覆盖数据   
@@ -26,6 +27,8 @@
 **硬件环境:** 本地单机部署，CPU：3700x，内存32Gb
 ### 4. 严格行为准则 (Strict Directives for Agent)
 1. 必须考虑SWAT的计算速度，执行并行计算或计算加速，优化算法，保证效率。
-2. 所有提供的 Python 代码必须遵循 Ruff 的规范。
-3. 本AGENTS.md文档只能由人工修改，AI Agent禁止修改。
-4. 开发中如有使用到外部数据或方法，请留下参考文献
+2. 超过100mb的中间数据要及时删除，重复使用的中间数据要保存到Preprocessed目录中（不论大小）。
+3. 测试用脚本必须放在scripts\test目录中，禁止直接放在scripts目录中
+4. 所有提供的 Python 代码必须遵循 Ruff 的规范。
+5. 本AGENTS.md文档只能由人工修改，AI Agent禁止修改。
+6. 开发中如有使用到外部数据或方法，请留下参考文献
