@@ -129,6 +129,44 @@ def raster_profile(path_string):
     }
 
 
+def write_regional_water_use(annual_dir, ref):
+    regional = pd.read_csv(OUT / "regional_consumption_pre2011.csv").to_dict("records")
+    for metric, filename, scope in [
+        ("surface_consumption", "地表水供耗水流域内外2011-2024.csv", "合计"),
+        ("groundwater_consumption", "地下水供耗水流域内外2011-2024.csv", "流域内"),
+        ("storage_change", "大中型水库年蓄水变化量2011-2024.csv", None),
+    ]:
+        frame = pd.read_csv(annual_dir / filename)
+        if scope is not None:
+            frame = frame.loc[(frame["指标"] == "耗水量") & (frame["范围"] == scope)]
+            if sorted(frame["水资源二级区"]) != sorted(ref["regions"]):
+                raise ValueError(f"Missing or duplicate region in {filename}")
+        for _, row in frame.iterrows():
+            for year in [c for c in frame if c.isdigit()]:
+                value = row[year]
+                record = ref["regional_2024"][metric]
+                checked = year == "2024"
+                if checked:
+                    expected = record["values"][ref["regions"].index(row.iloc[0])]
+                    if not np.isclose(value, expected, atol=1e-8, rtol=0):
+                        raise ValueError(
+                            f"Regional transcription mismatch: {metric}, {row.iloc[0]}"
+                        )
+                regional.append(
+                    {
+                        "region": row.iloc[0],
+                        "metric": metric,
+                        "year": int(year),
+                        "value": value,
+                        "unit": "亿m3",
+                        "verified": checked,
+                        "scope_2024": record["scope"],
+                        "missing": pd.isna(value),
+                    }
+                )
+    write_csv(regional, "regional_water_use.csv")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     REVIEW.mkdir(parents=True, exist_ok=True)
@@ -330,37 +368,7 @@ def main():
     write_csv(gaps, "daily_missing_intervals.csv")
     write_csv(flags, "daily_quality_flags.csv")
     write_csv(schemas, "daily_file_summary.csv")
-    regional = []
-    for metric, filename in [
-        ("surface_consumption", "地表水耗水2011-2024.csv"),
-        ("groundwater_consumption", "地下水耗水2011-2024.csv"),
-        ("storage_change", "大中型水库年蓄水变化量2011-2024.csv"),
-    ]:
-        frame = pd.read_csv(annual_dir / filename)
-        for _, row in frame.iterrows():
-            for year in [c for c in frame if c.isdigit()]:
-                value = row[year]
-                record = ref["regional_2024"][metric]
-                checked = year == "2024"
-                if checked:
-                    expected = record["values"][ref["regions"].index(row.iloc[0])]
-                    if not np.isclose(value, expected, atol=1e-8, rtol=0):
-                        raise ValueError(
-                            f"Regional transcription mismatch: {metric}, {row.iloc[0]}"
-                        )
-                regional.append(
-                    {
-                        "region": row.iloc[0],
-                        "metric": metric,
-                        "year": int(year),
-                        "value": value,
-                        "unit": "亿m3",
-                        "verified": checked,
-                        "scope_2024": record["scope"],
-                        "missing": pd.isna(value),
-                    }
-                )
-    write_csv(regional, "regional_water_use.csv")
+    write_regional_water_use(annual_dir, ref)
     write_csv(
         [
             {
