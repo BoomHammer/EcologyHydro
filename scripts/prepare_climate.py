@@ -516,13 +516,8 @@ def export_swat(cfg, stations, out):
                 print(f"SWAT export {done}/{len(records)} stations", flush=True)
 
 
-def compare_cmfd(stations, cfg):
-    """Compare both products on the identical complete-data 300 m area mask."""
-    out = ROOT / cfg["outputs"]
-    template = gdal.Open(str(out / "climate_cells_300m.tif"))
-    ag_ids = template.ReadAsArray()
-    basin = ag_ids > 0
-    months = pd.date_range(cfg["start"], cfg["end"], freq="MS")
+def cmfd_grids(template, basin, months):
+    """Map CMFD onto the existing 300 m mask without moving AgERA5 cell centres."""
     datasets = {}
     files = []
     for key in ["prec", "bcpr"]:
@@ -597,6 +592,17 @@ def compare_cmfd(stations, cfg):
     included = np.zeros(len(lat) * len(lon) + 1, bool)
     included[ids] = complete
     common = basin & included[cm_ids]
+    return datasets, files, cm_ids, ids, counts, rr, cc, complete, common
+
+
+def compare_cmfd(stations, cfg):
+    """Compare both products on the identical complete-data 300 m area mask."""
+    out = ROOT / cfg["outputs"]
+    template = gdal.Open(str(out / "climate_cells_300m.tif"))
+    ag_ids = template.ReadAsArray()
+    basin = ag_ids > 0
+    months = pd.date_range(cfg["start"], cfg["end"], freq="MS")
+    datasets, files, _, _, counts, rr, cc, complete, common = cmfd_grids(template, basin, months)
     ag_weights = np.bincount(ag_ids[common], minlength=int(stations.cell_id.max()) + 1)[
         stations.cell_id
     ]

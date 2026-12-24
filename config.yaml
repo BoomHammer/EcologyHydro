@@ -6,6 +6,57 @@ swat:
 resources:
   initial_parallel_runs: 2
   threads_per_run: 1
+stage4:
+  project: project/stage3/width_mainstem
+  reference: experiments/stage3/width_mainstem/history
+  observations: data/Preprocessed/stage3/annual_screen.csv
+  output: experiments/stage4/lanzhou_v1
+  workers: 4
+  station: 兰州
+  calibration: [2014, 2019]
+  backtest: [2020, 2024]
+  # One-at-a-time perturbations of the existing SWAT+ 62.0.1 template.
+  screen:
+    low_k: {k: 0.5}
+    high_k: {k: 1.5}
+    soil_evap: {esco: 0.80}
+    wet_cn: {cn3_swf: 0.75}
+stage4_runoff:
+  slope_project: project/stage4/slope_v3
+  unallocated_project: project/stage4/unallocated_v3
+  output: experiments/stage4/runoff_v3
+  balance_output: experiments/stage4/runoff_v4
+  joint_output: experiments/stage4/runoff_v5
+  ensemble_output: experiments/stage4/runoff_v6
+stage4_regional:
+  output: experiments/stage4/regional_v2
+  anchors: [兰州, 头道拐, 花园口, 利津]
+  # Main-stem conductivity in mm/h, upstream anchor excluded, downstream included.
+  profiles:
+    low: [0.45, 0.25, 1.07361]
+    middle: [0.65, 0.45, 1.07361]
+    high: [0.85, 0.65, 1.07361]
+    lower_loss_test: [0.65, 0.45, 1.65]
+  liujiaxia:
+    fine: {d50: 2, sed_amt: 1}
+    moderate: {d50: 10, sed_amt: 100}
+    elevated: {d50: 10, sed_amt: 300}
+# 甘肃省水利厅《甘肃省河流泥沙公报》黄河干流兰州站。径流亿 m³，输沙万吨。
+# 保留原始黄河年表值，仅在阶段三复核表中记录独立来源及其精度。
+annual_crosscheck:
+  station: 兰州
+  sources:
+    gs15: https://slt.gansu.gov.cn/slt/c106726/c106732/c106773/c106777/201702/d3ad3994669a4cc8b62184b2d58badef/files/b4a96a7d37a047cbb6aaab072a858dbf.pdf
+    gs16: https://slt.gansu.gov.cn/slt/c106726/c106732/c106773/c106777/201702/9481e146fc5d4f138f291acd16b850da/files/bbf2ec289ed14cb086b0fab4b00e54f3.pdf
+    gs19: https://slt.gansu.gov.cn/slt/c106726/c106732/c106773/c106777/202203/885e6787196742b795513866559f1829/files/5cdb3441d8e744d3a9b6a8b9b7392456.pdf
+    gs20: https://slt.gansu.gov.cn/slt/c106726/c106732/c106773/c106777/202209/2124060/files/4baddef4fade4f1aa1f099632c3c3752.pdf
+  records:
+    2014: {runoff: 309.3, sediment: 1210, source: gs15, table: '2-2'}
+    2015: {runoff: 267.2, sediment: 942, source: gs15, table: '2-2'}
+    2016: {runoff: 235.6, sediment: 1540, source: gs16, table: '2-2'}
+    2018: {runoff: 441.8, sediment: 9600, source: gs19, table: '2-3'}
+    2019: {runoff: 477.3, sediment: 2100, source: gs19, table: '2-3'}
+    2020: {runoff: 504.5, sediment: 1520, source: gs20, table: '2-3'}
 reference:
   inputs: project/reference/ames_62_0_1/prepared
   checks:

@@ -10,7 +10,7 @@ import pandas as pd
 from ecologyhydro.stage3.diagnostics import DATA, audit_reservoirs
 
 
-def audit(dest):
+def audit(dest, *, compare=True):
     folder = dest / "TxtInOut"
     wb = pd.read_csv(folder / "basin_wb_yr.txt", sep=r"\s+", skiprows=[0, 2]).set_index("yr")
     annual = wb[["precip", "irr", "et", "eplant", "wateryld", "perc", "sw_change"]].copy()
@@ -51,6 +51,8 @@ def audit(dest):
         or not np.isfinite(sites[["volume_m3", "sediment_t", "flo_out"]]).all().all()
     ):
         raise ValueError("Incomplete or duplicate annual water or station results")
+    if not compare:
+        return
     obs = pd.read_csv(DATA / "hydrology/annual_observations.csv")
     obs = obs[obs.source_verified & ~obs.station_relocation_year & obs.year.ge(2014)]
     matches = sites.merge(obs, left_on=["yr", "station"], right_on=["year", "station"])

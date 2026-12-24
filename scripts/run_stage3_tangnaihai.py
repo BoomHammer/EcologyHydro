@@ -48,21 +48,45 @@ def share_archived_weather(dest, rain_directory=None):
             os.replace(link, copied)
 
 
-def run(project, dest, end, rain_directory=None):
+def run(
+    project, dest, end, rain_directory=None, *, start=2011, replacements=None, regional_budget=False
+):
+    if not 2011 <= start <= end <= 2024:
+        raise ValueError("Simulation dates outside the available weather record")
+    replacements = replacements or {}
+    if set(replacements) - {
+        "hru-data.hru",
+        "hydrology.hyd",
+        "hyd-sed-lte.cha",
+        "soils.sol",
+        "sediment.res",
+        "reservoir.res",
+    }:
+        raise ValueError("Unsupported input replacement")
+    if replacements and any(not (project / "TxtInOut" / key).is_file() for key in replacements):
+        raise FileNotFoundError("Replacement target missing from project")
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))["swat"]
     info = json.loads((project / "scenario.json").read_text())
     with TemporaryDirectory(dir=project) as tmp:
         src = Path(tmp)
         for path in (project / "TxtInOut").iterdir():
-            if path.name == "time.sim":
+            if path.name in replacements:
+                # Always write a new file. The other inputs can be hard links.
+                (src / path.name).write_bytes(replacements[path.name])
+            elif path.name == "time.sim":
                 (src / path.name).write_text(
-                    "\n".join(path.read_text().splitlines()[:2] + [f"0 2011 0 {end} 0"]) + "\n"
+                    "\n".join(path.read_text().splitlines()[:2] + [f"0 {start} 0 {end} 0"]) + "\n"
                 )
             elif path.name == "print.prt":
                 lines = path.read_text().splitlines()
+                yearly = {"basin_aqu"}
+                if regional_budget:
+                    yearly.update({"hru_wb", "aquifer"})
                 (src / path.name).write_text(
                     "\n".join(
-                        "basin_aqu n n y n" if line.split()[:1] == ["basin_aqu"] else line
+                        f"{line.split()[0]} n n y n"
+                        if line.strip() and line.split()[0] in yearly
+                        else line
                         for line in lines
                     )
                     + "\n"
@@ -73,17 +97,17 @@ def run(project, dest, end, rain_directory=None):
                 os.link(path, src / path.name)
         checks = {
             "basin_aqu_yr.txt": dict(
-                years=range(2011, end + 1), units=[1], columns=["flo", "rchrg", "stor"]
+                years=range(start, end + 1), units=[1], columns=["flo", "rchrg", "stor"]
             ),
             "channel_sd_yr.txt": dict(
-                years=range(2011, end + 1),
+                years=range(start, end + 1),
                 units=range(1, info["counts"][3] + 1),
                 columns=["flo_in", "flo_out", "sed_out", "evap", "seep"],
             ),
         }
         if info.get("reservoirs"):
             checks["reservoir_yr.txt"] = dict(
-                years=range(2011, end + 1),
+                years=range(start, end + 1),
                 units=range(1, info["reservoirs"] + 1),
                 columns=["flo_in", "flo_out", "flo_stor", "precip", "evap", "area"],
             )
@@ -105,7 +129,7 @@ def run(project, dest, end, rain_directory=None):
         sites = pd.read_csv(project / "station_outputs.csv").dropna(subset=["swat_channel_id"])
         outlet = sites.merge(frame, left_on="swat_channel_id", right_on="unit")
         if (
-            len(outlet) != len(sites) * (end - 2010)
+            len(outlet) != len(sites) * (end - start + 1)
             or not outlet.gis_id.eq(outlet.candidate_taudem_link).all()
         ):
             raise ValueError("Station ID or year coverage mismatch")
@@ -113,7 +137,7 @@ def run(project, dest, end, rain_directory=None):
         filename = "station_annual.csv"
     else:
         outlet = frame[frame.unit == info["outlet"]].copy()
-        if not outlet.gis_id.eq(14230).all() or len(outlet) != end - 2010:
+        if not outlet.gis_id.eq(14230).all() or len(outlet) != end - start + 1:
             raise ValueError("Outlet ID or year coverage mismatch")
         fields = []
         filename = "terrestrial_contribution_annual.csv"

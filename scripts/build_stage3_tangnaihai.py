@@ -220,7 +220,43 @@ def add_source_lakes(project, summary):
     )
 
 
-def build(project, source_lakes=False, basin=False, irrigation=False, channel_k=None):
+def width_scenario(project, routes, mode):
+    """Diagnostic widths in metres. Apply only to the connected main stem."""
+    sites = pd.read_csv(project / "station_outputs.csv").set_index("station")
+    # Table 1, https://www.geog.com.cn/EN/abstract/article/0375-5444/51508
+    # Main-channel range midpoints are proxies for bankfull width. Use Aishan
+    # as the nearest retained break to Taochengpu. The upstream cap is a trial.
+    sections = [("高村", 1650), ("艾山", 1050), ("利津", 550)]
+    start = "小浪底"
+    if mode == "mainstem":
+        start = "兰州"
+        sections.insert(0, ("小浪底", 1650))
+    link = int(sites.at[start, "candidate_taudem_link"])
+    widths = {}
+    for station, width in sections:
+        end = int(sites.at[station, "candidate_taudem_link"])
+        while link != end:
+            link = int(routes.at[link, "downstream_link"])
+            if link < 0 or link in widths:
+                raise ValueError(f"Disconnected main stem before {station}")
+            widths[link] = width
+    return widths
+
+
+def build(
+    project,
+    source_lakes=False,
+    basin=False,
+    irrigation=False,
+    channel_k=None,
+    width_mode="default",
+    *,
+    mainstem_rates=None,
+):
+    if width_mode not in {"default", "lower", "mainstem"} or (
+        width_mode != "default" and not basin
+    ):
+        raise ValueError("Width scenarios require the basin network and a valid mode")
     if channel_k is not None and (not np.isfinite(channel_k) or channel_k < 0):
         raise ValueError("Channel conductivity must be finite and nonnegative")
     if irrigation and not basin:
@@ -242,6 +278,12 @@ def build(project, source_lakes=False, basin=False, irrigation=False, channel_k=
         routes = pd.read_csv(PILOT / "pilot_routing.csv").set_index("taudem_link").sort_index()
         ledger = pd.read_csv(PILOT / "candidate_units_5pct.csv")
     channels = {link: i for i, link in enumerate(routes.index, 1)}
+    widths = width_scenario(project, routes, width_mode) if width_mode != "default" else {}
+    if mainstem_rates is not None:
+        if not widths or set(mainstem_rates) != set(widths):
+            raise ValueError("Conductivity overrides must match the width scenario reaches")
+        if any(not np.isfinite(k) or k < 0 for k in mainstem_rates.values()):
+            raise ValueError("Invalid main-stem conductivity")
     classes = (
         pd.read_csv(DATA / "landcover/landcover_lookup.csv")
         .query("product=='fine'")
@@ -352,17 +394,20 @@ def build(project, source_lakes=False, basin=False, irrigation=False, channel_k=
         elif r.downstream_link < 0:
             drain = mask.sum() * 0.09
         geo = template("hyd-sed-lte.cha").copy()
-        gradient = max(float(ch["Slope"]), 0.00001)
+        slope = float(r.path_slope if basin else ch["Slope"])
+        gradient = max(slope, 0.00001)
         geo[:6] = [
             f"c{i}",
             ch["strmOrder"],
-            1.29 * drain**0.6,
+            min(1.29 * drain**0.6, widths.get(link, np.inf)),
             0.13 * drain**0.4,
             gradient,
             r.length_m / 1000,
         ]
         if channel_k is not None:
             geo[7] = channel_k
+        if mainstem_rates is not None and link in mainstem_rates:
+            geo[7] = mainstem_rates[link]
         row("hyd-sed-lte.cha", *geo)
         row("channel-lte.cha", i, f"c{i}", "initcha1", f"c{i}", "null", "nutcha1")
         target = channels.get(r.downstream_link)
@@ -380,7 +425,13 @@ def build(project, source_lakes=False, basin=False, irrigation=False, channel_k=
                 swat_channel_id=i,
                 downstream=r.downstream_link,
                 applied_slope=gradient,
-                source_slope=ch["Slope"],
+                source_slope=slope,
+                outlet_slope=ch["Slope"],
+                length_m=r.length_m,
+                drop_m=r.drop_m if basin else ch["strmDrop"],
+                original_width_m=1.29 * drain**0.6,
+                applied_width_m=geo[2],
+                applied_k_mm_h=float(geo[7]),
             )
         )
         if link not in groups:
@@ -456,9 +507,13 @@ def build(project, source_lakes=False, basin=False, irrigation=False, channel_k=
         counts=counts,
         domain="basin" if basin else "tangnaihai",
         channel_conductivity_mm_h=channel_k,
+        width_mode=width_mode,
+        slope_method="main_path_drop_over_length" if basin else "original_link",
     )
     if basin:
         write_crop_management(folder, units, classes, cell, stations)
+    if mainstem_rates is not None:
+        summary["mainstem_k_overrides"] = len(mainstem_rates)
     else:
         summary["outlet"] = channels[routes.index[routes.downstream_link < 0].item()]
     if source_lakes:
@@ -476,5 +531,13 @@ if __name__ == "__main__":
     parser.add_argument("--basin", action="store_true", help="Build the compact basin network")
     parser.add_argument("--irrigation", action="store_true")
     parser.add_argument("--channel-k", type=float, help="Channel bed conductivity in mm/h")
+    parser.add_argument("--width-mode", choices=["default", "lower", "mainstem"], default="default")
     args = parser.parse_args()
-    build(args.project, args.source_lakes, args.basin, args.irrigation, args.channel_k)
+    build(
+        args.project,
+        args.source_lakes,
+        args.basin,
+        args.irrigation,
+        args.channel_k,
+        args.width_mode,
+    )

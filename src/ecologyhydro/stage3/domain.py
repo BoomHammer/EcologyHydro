@@ -1,6 +1,8 @@
 """Group the mapped Yellow River drainage area at gauges, terminals and area thresholds."""
 
+import sqlite3
 from collections import deque
+from contextlib import closing
 from pathlib import Path
 
 import numpy as np
@@ -10,15 +12,13 @@ DATA = Path(__file__).resolve().parents[3] / "data/Preprocessed"
 BASIN = DATA / "stage3/basin"
 
 
-def basin_inputs(project, target_km2=3000, source_lakes=False):
-    net = pd.read_csv(BASIN / "routing.csv").set_index("taudem_link")
-    gauges = pd.read_csv(BASIN / "station_routes.csv")
-    breaks = set(gauges.candidate_taudem_link.dropna().astype(int))
-    if source_lakes:
-        lakes = pd.read_csv(
-            DATA.parents[1] / "data/Preprocessed/stage3/tangnaihai/lake_connections.csv"
-        )
-        breaks.update(lakes.set_index("lake_id").loc[[152, 155], "largest_d8_exit_link"])
+def aggregate_routes(net, breaks, target_km2):
+    """Carry length and fall along the same largest-area path between retained outlets."""
+    if not net.index.is_unique or not np.isfinite(net[["length_m", "drop_m"]]).all().all():
+        raise ValueError("Missing geometry or duplicate link")
+    if (net[["length_m", "drop_m"]] < 0).any().any():
+        raise ValueError("Negative channel length or fall")
+    breaks = set(breaks)
     links = net.downstream_link.to_dict()
     parents = dict.fromkeys(links, 0)
     for target in links.values():
@@ -30,11 +30,13 @@ def basin_inputs(project, target_km2=3000, source_lakes=False):
     main_parent_area = dict.fromkeys(links, -1.0)
     for_length = net.length_m.to_dict()
     longest = dict.fromkeys(links, 0.0)
+    fall = dict.fromkeys(links, 0.0)
     while queue:
         k = queue.popleft()
         order.append(k)
         target = links[k]
         longest[k] += for_length[k]
+        fall[k] += net.at[k, "drop_m"]
         if target < 0 or pending[k] >= target_km2:
             breaks.add(k)
         if target >= 0:
@@ -43,6 +45,7 @@ def basin_inputs(project, target_km2=3000, source_lakes=False):
             if net.at[k, "upstream_mapped_km2"] > main_parent_area[target]:
                 main_parent_area[target] = net.at[k, "upstream_mapped_km2"]
                 longest[target] = 0.0 if k in breaks else longest[k]
+                fall[target] = 0.0 if k in breaks else fall[k]
             parents[target] -= 1
             if parents[target] == 0:
                 queue.append(target)
@@ -54,6 +57,28 @@ def basin_inputs(project, target_km2=3000, source_lakes=False):
     routes = net.loc[sorted(breaks)].copy()
     routes["downstream_link"] = [owner.get(links[k], -1) for k in routes.index]
     routes["length_m"] = [max(300, longest[k]) for k in routes.index]
+    routes["drop_m"] = pd.Series(fall)
+    routes["path_slope"] = routes.drop_m / routes.length_m
+    return routes, owner, order
+
+
+def basin_inputs(project, target_km2=3000, source_lakes=False):
+    net = pd.read_csv(BASIN / "routing.csv").set_index("taudem_link")
+    uri = (DATA / "terrain/channels.gpkg").as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as db:
+        terrain = pd.read_sql_query(
+            "SELECT LINKNO, Length, strmDrop FROM channels", db, index_col="LINKNO"
+        ).loc[net.index]
+    if not np.allclose(net.length_m, terrain.Length, rtol=0, atol=1e-6):
+        raise ValueError("Terrain changed. Rebuild basin routing before aggregation.")
+    net["drop_m"] = terrain.strmDrop
+    gauges = pd.read_csv(BASIN / "station_routes.csv")
+    breaks = set(gauges.candidate_taudem_link.dropna().astype(int))
+    if source_lakes:
+        lakes = pd.read_csv(DATA / "stage3/tangnaihai/lake_connections.csv")
+        breaks.update(lakes.set_index("lake_id").loc[[152, 155], "largest_d8_exit_link"])
+    routes, owner, order = aggregate_routes(net, breaks, target_km2)
+    links = net.downstream_link.to_dict()
     net["group_link"] = pd.Series(owner)
     net.to_csv(project / "reach_groups.csv")
     channel_ids = dict(zip(routes.index, range(1, len(routes) + 1), strict=True))
@@ -86,7 +111,7 @@ def basin_inputs(project, target_km2=3000, source_lakes=False):
         group = owner[k]
         if group in cell and links[k] >= 0:
             cell.setdefault(owner[links[k]], cell[group])
-    if set(cell) != breaks:
+    if set(cell) != set(routes.index):
         raise ValueError("Missing forcing for a basin group")
     cells = pd.Series(cell).map(stations.cell_id)
     return routes, reduced.reset_index(), cells

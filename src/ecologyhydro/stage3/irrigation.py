@@ -22,16 +22,26 @@ ANCHORS = dict(
 )
 
 
+def drainage_regions(sites, reaches):
+    """First downstream accounting boundary, excluding internal sinks."""
+    regions = {int(sites.at[s, "candidate_taudem_link"]): region for s, region in ANCHORS.items()}
+    for link in reaches.index:
+        k = link
+        seen = set()
+        while k >= 0 and k not in regions:
+            if k in seen:
+                raise ValueError("Cycle in drainage regions")
+            seen.add(k)
+            k = reaches.at[k, "downstream"]
+        regions[link] = regions.get(k)
+    return regions
+
+
 def configure(project):
     folder = project / "TxtInOut"
     sites = pd.read_csv(project / "station_outputs.csv").set_index("station")
     reaches = pd.read_csv(project / "channels.csv").set_index("link")
-    regions = {int(sites.at[s, "candidate_taudem_link"]): region for s, region in ANCHORS.items()}
-    for link in reaches.index:
-        k = link
-        while k >= 0 and k not in regions:
-            k = reaches.at[k, "downstream"]
-        regions[link] = regions.get(k)
+    regions = drainage_regions(sites, reaches)
     units = pd.read_csv(project / "units.csv")
     units = units[units.fine_class.between(1, 17)].copy()
     units["region"] = units.link.map(regions)
